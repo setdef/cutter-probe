@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Invoice.largest` gives an invoice's largest line.
+
 ## [1.0.1] - 2026-12-25
 
 ### Fixed
