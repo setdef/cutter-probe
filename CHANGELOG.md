@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-25
+
 ### Added
 
 - `Invoice.average` gives the mean of an invoice's lines.
@@ -23,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.1.0
 [1.0.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.0.0
 [0.1.0]: https://github.com/setdef/cutter-probe/releases/tag/v0.1.0
