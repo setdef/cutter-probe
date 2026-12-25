@@ -1,0 +1,4 @@
+title: Invoice
+version-files:
+  - path: lib/invoice/version.rb
+    kind: version.rb

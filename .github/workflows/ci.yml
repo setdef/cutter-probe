@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [trunk, "release/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A push waits behind the run in progress for its branch or tag, and a newer
+# push may replace a push that is still waiting, so one run tests every
+# commit pushed meanwhile. A run is never canceled while it runs. A rerun of
+# a run's failed jobs and a run started by workflow_dispatch each get a group
+# of their own, so that no push replaces them while they wait.
+concurrency:
+  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    uses: setdef/Cutter/.github/workflows/version.yml@7800a95b8165a196a0bde4c21ae0d5e76c99b605 # v0.10.21
+    permissions:
+      contents: read
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          bundler-cache: true
+      - run: bundle exec rake test
+
+  package:
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      - run: gem build invoice.gemspec
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: "*.gem"
+
+  release:
+    needs: [version, test, package]
+    if: ${{ !cancelled() }}
+    uses: setdef/Cutter/.github/workflows/release.yml@7800a95b8165a196a0bde4c21ae0d5e76c99b605 # v0.10.21
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    with:
+      artifact: release
