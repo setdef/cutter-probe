@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The gem includes its README.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added
