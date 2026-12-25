@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
+### Fixed
+
+- The gem includes its README.
+
 ## [1.1.1] - 2026-12-25
 
 ### Fixed
@@ -32,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Invoice.total` adds up an invoice's lines.
 
 [Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.1.1...HEAD
+[1.0.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.0.1
 [1.1.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.1.1
 [1.1.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.1.0
 [1.0.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.0.0
