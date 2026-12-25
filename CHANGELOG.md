@@ -7,13 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- `Invoice.largest` gives an invoice's largest line.
+## [1.2.1] - 2026-12-25
 
 ### Fixed
 
 - `Invoice.average` of an invoice with no lines is `0.0`, in place of `NaN`.
+
+## [1.2.0] - 2026-12-25
+
+### Added
+
+- `Invoice.largest` gives an invoice's largest line.
 
 ## [1.0.1] - 2026-12-25
 
@@ -45,7 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.2.1
+[1.2.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.2.0
 [1.0.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.0.1
 [1.1.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.1.1
 [1.1.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.1.0
