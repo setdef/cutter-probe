@@ -4,5 +4,5 @@ module Invoice
   def self.smallest(lines) = lines.min
   def self.largest(lines) = lines.max
   def self.total(lines) = lines.sum
-  def self.average(lines) = total(lines).fdiv(lines.size)
+  def self.average(lines) = lines.empty? ? 0.0 : total(lines).fdiv(lines.size)
 end
