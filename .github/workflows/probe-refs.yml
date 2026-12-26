@@ -1,0 +1,35 @@
+name: Probe refs
+on:
+  workflow_dispatch:
+    inputs:
+      commits:
+        description: NAME=SHA pairs, with spaces between
+        required: true
+permissions:
+  contents: write
+jobs:
+  refs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH: https://api.github.com/repos/${{ github.repository }}
+      TOKEN: ${{ github.token }}
+      COMMITS: ${{ inputs.commits }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Try each ref at each commit
+        run: |
+          req() { curl -s -o out -w '%{http_code}' -X "$1" -H "Authorization: Bearer $TOKEN" "$GH/$2" ${3:+-d "$3"}; }
+          why() { jq -r '.message // empty' out; }
+          for pair in $COMMITS; do
+            name=${pair%%=*}; sha=${pair#*=}; n="probe-ref-$name"
+            echo "RESULT $name api branch: $(req POST git/refs "{\"ref\":\"refs/heads/$n\",\"sha\":\"$sha\"}") $(why)"
+            code=$(req POST git/tags "{\"tag\":\"$n\",\"message\":\"probe\",\"object\":\"$sha\",\"type\":\"commit\"}"); t=$(jq -r '.sha // empty' out)
+            echo "RESULT $name api tag object: $code; its ref: $(req POST git/refs "{\"ref\":\"refs/tags/$n\",\"sha\":\"$t\"}") $(why)"
+            req POST git/refs "{\"ref\":\"refs/heads/$n-moved\",\"sha\":\"$GITHUB_SHA\"}" >/dev/null
+            echo "RESULT $name api forced move: $(req PATCH "git/refs/heads/$n-moved" "{\"sha\":\"$sha\",\"force\":true}") $(why)"
+            git fetch -q origin "$sha" && git push origin "$sha:refs/heads/$n-git" >log 2>&1; echo "RESULT $name git push: exit $? $(grep -E 'rejected|new branch' log | tr -s ' ')"
+          done
+          git ls-remote origin 'refs/*/probe-ref-*' | awk '{print $2}' | grep -v '\^{}' | xargs -r git push -q origin --delete
