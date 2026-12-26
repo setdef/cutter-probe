@@ -5,6 +5,4 @@ module Invoice
   def self.largest(lines) = lines.max
   def self.total(lines) = lines.sum
   def self.average(lines) = lines.empty? ? 0.0 : total(lines).fdiv(lines.size)
-
-  def self.probe_hold = :bad
 end
