@@ -1,0 +1,40 @@
+name: Probe failed driver
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  drive:
+    strategy:
+      fail-fast: false
+      matrix:
+        second: [pass, fail]
+      max-parallel: 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH: https://api.github.com/repos/${{ github.repository }}
+      TOKEN: ${{ github.token }}
+      SECOND: ${{ matrix.second }}
+    steps:
+      - name: Cancel a run with a failed job, then rerun that job
+        run: |
+          req() { curl -s -o out -w '%{http_code}' -X "$1" -H "Authorization: Bearer $TOKEN" "$GH/$2" ${3:+-d "$3"}; }
+          jobs() { req GET "actions/runs/$1/attempts/$2/jobs" >/dev/null; jq -c '.jobs[]|{id,name,status,conclusion,started_at,completed_at,run_attempt}' out; }
+          field() { req GET "actions/runs/$1" >/dev/null; jq -r '"\(.status) \(.conclusion) attempt \(.run_attempt)"' out; }
+          ended() { for i in $(seq 1 60); do case "$(field "$1")" in "completed "*"attempt $2") return;; esac; sleep 4; done; echo "still going"; }
+          newest() { req GET "actions/workflows/probe-failed.yml/runs?per_page=1" >/dev/null; jq -r '.workflow_runs[0].id // empty' out; }
+          before=$(newest)
+          echo "START second=$SECOND: $(req POST actions/workflows/probe-failed.yml/dispatches "{\"ref\":\"trunk\",\"inputs\":{\"second\":\"$SECOND\"}}")"
+          for i in $(seq 1 30); do run=$(newest); [ -n "$run" ] && [ "$run" != "$before" ] && break; sleep 3; done
+          for i in $(seq 1 60); do req GET "actions/runs/$run/attempts/1/jobs" >/dev/null; [ "$(jq -r '.jobs[]?|select(.name=="a")|.conclusion' out)" = failure ] && [ "$(jq -r '.jobs[]?|select(.name=="b")|.status' out)" = in_progress ] && break; sleep 3; done
+          echo "RUN $run, A failed and B running: $(field "$run")"; jobs "$run" 1
+          id=$(jq -r '.jobs[]|select(.name=="a")|.id' out)
+          echo "RERUN A BEFORE THE CANCEL: $(req POST "actions/jobs/$id/rerun") $(jq -r '.message // empty' out)"
+          echo "CANCEL: $(req POST "actions/runs/$run/cancel")"
+          ended "$run" 1; echo "CANCELED: $(field "$run")"; jobs "$run" 1
+          echo "RERUN A BY ID: $(req POST "actions/jobs/$id/rerun") $(jq -r '.message // empty' out)"
+          sleep 5; ended "$run" 2; echo "ATTEMPT 2: $(field "$run")"; jobs "$run" 2
+          echo "RERUN FAILED JOBS: $(req POST "actions/runs/$run/rerun-failed-jobs") $(jq -r '.message // empty' out)"
+          sleep 5; ended "$run" 3; echo "ATTEMPT 3: $(field "$run")"; jobs "$run" 3

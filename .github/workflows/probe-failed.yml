@@ -1,0 +1,30 @@
+name: Probe failed
+on:
+  workflow_dispatch:
+    inputs:
+      second:
+        description: How A ends in its second attempt, pass or fail
+        type: string
+        default: fail
+permissions:
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "$ATTEMPT" != 1 && test "$SECOND" = pass
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+          SECOND: ${{ inputs.second }}
+  b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: if [ "$ATTEMPT" = 1 ]; then sleep 280; else sleep 20; fi
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+  c:
+    needs: a
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo fine
