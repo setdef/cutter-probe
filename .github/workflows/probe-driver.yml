@@ -1,0 +1,42 @@
+name: Probe driver
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: write
+jobs:
+  drive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH: https://api.github.com/repos/${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Rerun one job that passed, then cancel, then rerun with the branch gone
+        run: |
+          req() { curl -s -o out -w '%{http_code}' -X "$1" -H "Authorization: Bearer $TOKEN" "$GH/$2" ${3:+-d "$3"}; }
+          jobs() { req GET "actions/runs/$1/attempts/$2/jobs" >/dev/null; jq -c '.jobs[]|{id,name,status,conclusion,started_at,completed_at,run_attempt,head_sha:.head_sha[0:8]}' out; }
+          field() { req GET "actions/runs/$1" >/dev/null; jq -r "$2" out; }
+          newest() { req GET "actions/workflows/probe-try.yml/runs?branch=$1&event=workflow_dispatch&per_page=1" >/dev/null; jq -r '.workflow_runs[0].id // empty' out; }
+          until_run() { for i in $(seq 1 90); do [ "$(field "$1" .status)" = completed ] && return; sleep 5; done; echo "still going"; }
+          sha=$GITHUB_SHA; b="bisect/$sha"
+          echo "STEP 1 branch: $(req POST git/refs "{\"ref\":\"refs/heads/$b\",\"sha\":\"$sha\"}")"
+          echo "STEP 1 start: $(req POST actions/workflows/probe-try.yml/dispatches "{\"ref\":\"$b\"}")"
+          echo "STEP 6 start: $(req POST actions/workflows/probe-try.yml/dispatches "{\"ref\":\"trunk\",\"inputs\":{\"hang\":\"true\"}}")"
+          for i in $(seq 1 30); do run=$(newest "$b"); hang=$(newest trunk); [ -n "$run" ] && [ -n "$hang" ] && break; sleep 3; done
+          until_run "$run"; echo "STEP 1 run $run ended: $(field "$run" '"\(.status) \(.conclusion) attempt \(.run_attempt)"')"
+          echo "STEP 2 jobs of attempt 1:"; jobs "$run" 1
+          id=$(jq -r '.jobs[]|select(.name=="test")|.id' out)
+          echo "STEP 2 rerun of test, which passed: $(req POST "actions/jobs/$id/rerun") $(cat out)"
+          for i in $(seq 1 90); do sleep 4; req GET "actions/runs/$run/attempts/2/jobs" >/dev/null; [ "$(jq -r '.jobs[]?|select(.name=="test")|.conclusion' out)" = success ] && [ "$(jq -r '.jobs[]?|select(.name=="package")|.status' out)" = in_progress ] && break; done
+          echo "STEP 3 jobs of attempt 2, test passed and package running:"; jobs "$run" 2
+          id2=$(jq -r '.jobs[]|select(.name=="test")|.id' out)
+          echo "STEP 4 cancel: $(req POST "actions/runs/$run/cancel") $(cat out)"
+          until_run "$run"; echo "STEP 4 run ended: $(field "$run" '"\(.status) \(.conclusion) attempt \(.run_attempt)"')"
+          echo "STEP 4 jobs of attempt 2 after the cancel:"; jobs "$run" 2
+          echo "STEP 5 branch deleted: $(req DELETE "git/refs/heads/$b")"
+          echo "STEP 5 rerun of test from attempt 2: $(req POST "actions/jobs/$id2/rerun") $(cat out)"
+          for i in $(seq 1 60); do sleep 4; req GET "actions/runs/$run/attempts/3/jobs" >/dev/null; [ "$(jq -r '.jobs[]?|select(.name=="test")|.status' out)" = completed ] && break; done
+          echo "STEP 5 jobs of attempt 3:"; jobs "$run" 3
+          echo "STEP 5 tidy: cancel $(req POST "actions/runs/$run/cancel")"
+          until_run "$hang"; echo "STEP 6 run $hang ended: $(field "$hang" '"\(.status) \(.conclusion)"')"; jobs "$hang" 1
