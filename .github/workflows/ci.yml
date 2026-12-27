@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   version:
-    uses: setdef/Cutter/.github/workflows/version.yml@64c059974ab785777de3799d3cd9b30a133a6bfe # after v2.2.2
+    uses: setdef/Cutter/.github/workflows/version.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
     permissions:
       contents: read
 
@@ -49,14 +49,70 @@ jobs:
         with:
           name: release
           path: "*.gem"
+      - name: Build an npm package and a wheel
+        env:
+          VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
+        run: |
+          mkdir npm && cd npm
+          printf '{"name":"@setdef/cutter-probe-invoice","version":"%s","repository":"github:setdef/cutter-probe","license":"MIT"}' "$VERSION" > package.json
+          npm pack
+          cd .. && python3 wheel.py "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: npm/*.tgz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels
+          path: "*.whl"
+          if-no-files-found: error
 
   release:
     needs: [version, test, package]
     if: ${{ !cancelled() }}
-    uses: setdef/Cutter/.github/workflows/release.yml@64c059974ab785777de3799d3cd9b30a133a6bfe # after v2.2.2
+    uses: setdef/Cutter/.github/workflows/release.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
     permissions:
       contents: write
       actions: write
       issues: write
     with:
       artifact: release
+
+  # No registry trusts this repository, so each of these is refused.
+  rubygems:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+
+  npm:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/npm.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      artifact: npm-packages
+
+  pypi:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    continue-on-error: ${{ github.ref_type == 'branch' }}
+    permissions:
+      id-token: write
+      issues: write
+    steps:
+      - uses: setdef/Cutter/pypi@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+        with:
+          releases: ${{ needs.release.outputs.releases }}
+          artifact: wheels

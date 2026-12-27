@@ -1,0 +1,12 @@
+name: Probe missing action
+on: workflow_dispatch
+permissions: {}
+jobs:
+  missing:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: setdef/Cutter/pypi@0000000000000000000000000000000000000000
+        with:
+          releases: "{}"
+          artifact: wheels
