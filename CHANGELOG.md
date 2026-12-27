@@ -7,10 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-27
+
+### Fixed
+
+- `Invoice.total` skips a line that has no amount.
+
+## [1.3.1] - 2026-12-25
+
 ### Fixed
 
 - `Invoice.average` of an invoice with no lines is `0.0`, in place of `NaN`.
-- `Invoice.total` skips a line that has no amount.
 
 ## [1.3.0] - 2026-12-25
 
@@ -54,7 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/setdef/cutter-probe/releases/tag/v1.3.2
+[1.3.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.3.1
 [1.3.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.3.0
 [1.2.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.2.0
 [1.0.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.0.1
