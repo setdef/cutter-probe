@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   version:
-    uses: setdef/Cutter/.github/workflows/version.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    uses: setdef/Cutter/.github/workflows/version.yml@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
     permissions:
       contents: read
 
@@ -45,10 +45,20 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
       - run: gem build invoice.gemspec
+      - name: Build an archive for each platform
+        run: |
+          for platform in arm64-darwin x86_64-linux aarch64-linux; do
+            mkdir "invoice-$platform"
+            printf '#!/bin/sh\necho invoice\n' > "invoice-$platform/invoice"
+            chmod +x "invoice-$platform/invoice"
+            tar -czf "invoice-$platform.tar.gz" "invoice-$platform"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: "*.gem"
+          path: |
+            *.gem
+            *.tar.gz
       - name: Build an npm package and a wheel
         env:
           VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
@@ -71,7 +81,7 @@ jobs:
   release:
     needs: [version, test, package]
     if: ${{ !cancelled() }}
-    uses: setdef/Cutter/.github/workflows/release.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    uses: setdef/Cutter/.github/workflows/release.yml@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
     permissions:
       contents: write
       actions: write
@@ -83,7 +93,7 @@ jobs:
   rubygems:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
     permissions:
       contents: read
       id-token: write
@@ -94,7 +104,7 @@ jobs:
   npm:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+    uses: setdef/Cutter/.github/workflows/npm.yml@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
     permissions:
       contents: read
       id-token: write
@@ -112,7 +122,21 @@ jobs:
       id-token: write
       issues: write
     steps:
-      - uses: setdef/Cutter/pypi@652a6a3594c7c3f111a2900f83d49408c0eeb643 # after v2.5.0
+      - uses: setdef/Cutter/pypi@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
         with:
           releases: ${{ needs.release.outputs.releases }}
           artifact: wheels
+
+  homebrew:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/homebrew.yml@24aa8bca78121e36c0a338ab1b1185f30c0e8ac6 # after v2.6.0
+    permissions:
+      contents: read
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      environment: homebrew
+      tap: setdef/cutter-probe
+    secrets:
+      tap-key: ${{ secrets.HOMEBREW_TAP_KEY || 'none' }}
