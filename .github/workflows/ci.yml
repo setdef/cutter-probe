@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   version:
-    uses: setdef/Cutter/.github/workflows/version.yml@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+    uses: setdef/Cutter/.github/workflows/version.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
     permissions:
       contents: read
 
@@ -85,7 +85,7 @@ jobs:
   release:
     needs: [version, test, package]
     if: ${{ !cancelled() }}
-    uses: setdef/Cutter/.github/workflows/release.yml@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+    uses: setdef/Cutter/.github/workflows/release.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
     permissions:
       contents: write
       actions: write
@@ -97,7 +97,7 @@ jobs:
   rubygems:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
     permissions:
       contents: read
       id-token: write
@@ -108,7 +108,7 @@ jobs:
   npm:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+    uses: setdef/Cutter/.github/workflows/npm.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
     permissions:
       contents: read
       id-token: write
@@ -126,7 +126,7 @@ jobs:
       id-token: write
       issues: write
     steps:
-      - uses: setdef/Cutter/pypi@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+      - uses: setdef/Cutter/pypi@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
         with:
           releases: ${{ needs.release.outputs.releases }}
           artifact: wheels
@@ -134,7 +134,7 @@ jobs:
   homebrew:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/homebrew.yml@8aff34a18763a920bcf925e9afec3275c02de17d # after v2.6.0
+    uses: setdef/Cutter/.github/workflows/homebrew.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
     permissions:
       contents: read
       issues: write
