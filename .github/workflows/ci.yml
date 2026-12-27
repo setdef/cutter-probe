@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: ["probe/259-own", "probe/259-tested", "probe/259-depth"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  cancel-in-progress: false
+jobs:
+  cut:
+    uses: ./.github/workflows/cut.yml
+    permissions:
+      contents: write
+  archives:
+    needs: cut
+    if: needs.cut.outputs.commit != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.cut.outputs.commit }}
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          CUT: ${{ toJSON(needs.cut.outputs) }}
+        run: |
+          echo "RESULT cut outputs: $CUT"
+          echo "RESULT run for $GITHUB_SHA, built $(git rev-parse HEAD) with $(git tag | wc -l) tags: $(grep VERSION lib/invoice/version.rb)"
