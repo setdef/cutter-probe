@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-26, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     permissions:
@@ -92,9 +92,30 @@ jobs:
             --jq '"RESULT release: \(.html_url), draft \(.draft)"'
           echo "RESULT tag's commit: $(gh api "$R/commits/$TAG" --jq .sha)"
 
+  # OLD has a probe-259.yml that no branch's tip has any more. Which objects and
+  # refs does GitHub take from the run's token there?
+  behind-a-workflow-change:
+    needs: cut
+    if: github.ref_name == 'probe/259-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: repos/${{ github.repository }}
+          OLD: 51db391d45f78f4a367378cde26af25df5cf2c3d
+        run: |
+          tree="$(jq -n --arg base "$OLD" '{base_tree: $base, tree: [{path: "lib/invoice/version.rb", mode: "100644", type: "blob", content: "module Invoice\n  VERSION = \"0.0.2\"\nend\n"}]}' |
+            gh api "$R/git/trees" --input - --jq .sha)" && echo "RESULT old tree: made $tree" || echo "RESULT old tree: refused $tree"
+          commit="$(jq -n --arg tree "$tree" --arg parent "$OLD" '{message: "chore: write v0.0.2 into the version files", tree: $tree, parents: [$parent]}' |
+            gh api "$R/git/commits" --input - --jq .sha)" && echo "RESULT old commit: made $commit" || echo "RESULT old commit: refused $commit"
+          answer="$(gh api "$R/git/refs" -f ref=refs/tags/probe-259/v0.0.2 -f sha="$commit" 2>&1)" && echo "RESULT old tag: made" || echo "RESULT old tag: refused, $answer"
+
   # The outer group: a calling job holds it over all of the called jobs.
   release:
-    needs: checkout
+    needs: cut
     uses: ./.github/workflows/probe-259-inner.yml
     concurrency:
       group: probe-259-outer
