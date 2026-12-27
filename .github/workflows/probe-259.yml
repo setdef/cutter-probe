@@ -1,0 +1,106 @@
+name: Probe 259
+# Can a run make a commit that no branch or tag holds, check it out in later
+# jobs, tag it, and release it, all with the run's token? The questions are
+# those of https://github.com/setdef/Cutter/issues/259.
+on:
+  push:
+    branches: ["probe/259-*"]
+permissions: {}
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.cut.outputs.commit }}
+    steps:
+      - id: cut
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: repos/${{ github.repository }}
+        run: |
+          text="$(gh api "$R/contents/lib/invoice/version.rb?ref=$GITHUB_SHA" --jq .content | base64 -d | sed 's/VERSION = ".*"/VERSION = "0.0.1"/')"
+          tree="$(jq -n --arg base "$GITHUB_SHA" --arg text "$text"$'\n' '{base_tree: $base, tree: [{path: "lib/invoice/version.rb", mode: "100644", type: "blob", content: $text}]}' |
+            gh api "$R/git/trees" --input - --jq .sha)" && echo "RESULT tree: made $tree"
+          jq -n --arg tree "$tree" --arg parent "$GITHUB_SHA" '{message: "chore: write v0.0.1 into the version files", tree: $tree, parents: [$parent]}' |
+            gh api "$R/git/commits" --input - > commit.json
+          commit="$(jq -r .sha commit.json)"
+          echo "RESULT commit: made $commit, $(jq -c '{author, committer, verified: .verification.verified, reason: .verification.reason}' commit.json)"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          gh api "$R/compare/$commit...mainline?per_page=1" --jq '"RESULT compare: \(.status), merge base \(.merge_base_commit.sha), parents \([.base_commit.parents[].sha])"'
+
+  checkout:
+    needs: cut
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.cut.outputs.commit }}
+          persist-credentials: false
+      - shell: bash
+        env:
+          CUT: ${{ needs.cut.outputs.commit }}
+        run: |
+          [ "$(git rev-parse HEAD)" = "$CUT" ]
+          grep 'VERSION = "0.0.1"' lib/invoice/version.rb
+          echo "RESULT checkout: $RUNNER_OS has $CUT, run for $GITHUB_SHA"
+
+  # Fails in the first attempt, so that a rerun of the failed jobs shows
+  # whether the cut job's commit still serves.
+  fails-once:
+    needs: cut
+    if: github.ref_name == 'probe/259-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.cut.outputs.commit }}
+          persist-credentials: false
+      - run: |
+          echo "RESULT attempt $GITHUB_RUN_ATTEMPT: checked out $(git rev-parse HEAD)"
+          [ "$GITHUB_RUN_ATTEMPT" != 1 ]
+
+  tag:
+    needs: [cut, checkout]
+    if: github.ref_name == 'probe/259-a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: repos/${{ github.repository }}
+          CUT: ${{ needs.cut.outputs.commit }}
+          TAG: probe-259/v0.0.1
+        run: |
+          object="$(gh api "$R/git/tags" -f tag="$TAG" -f message="$TAG" -f object="$CUT" -f type=commit --jq .sha)"
+          gh api "$R/git/refs" -f ref="refs/tags/$TAG" -f sha="$object" --jq '"RESULT tag: made \(.ref)"'
+          id="$(gh api "$R/releases" -f tag_name="$TAG" -f name="Probe 259" -F draft=true -F prerelease=true --jq .id)"
+          gh api -X PATCH "$R/releases/$id" -F draft=false -F prerelease=true -f make_latest=false \
+            --jq '"RESULT release: \(.html_url), draft \(.draft)"'
+          echo "RESULT tag's commit: $(gh api "$R/commits/$TAG" --jq .sha)"
+
+  # The outer group: a calling job holds it over all of the called jobs.
+  release:
+    needs: checkout
+    uses: ./.github/workflows/probe-259-inner.yml
+    concurrency:
+      group: probe-259-outer
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+      actions: write
+      issues: write

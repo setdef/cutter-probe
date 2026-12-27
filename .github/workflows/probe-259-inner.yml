@@ -1,0 +1,36 @@
+name: Probe 259, inner
+on: workflow_call
+permissions: {}
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "RESULT inner cut at $(date -u +%T)"
+  build:
+    needs: cut
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: sleep 60
+  # On a probe branch, Cutter's release job says that it previews nothing.
+  release:
+    needs: build
+    uses: setdef/Cutter/.github/workflows/release.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+  jobs:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OWN: ${{ job.check_run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[]|"RESULT job \(.id) \(.name) \(.status) \(.conclusion)"'
+          echo "RESULT own job: $OWN"
