@@ -1,5 +1,7 @@
-title: Invoice
-version-files:
-  - path: lib/invoice/version.rb
-    kind: version.rb
-trunk: mainline
+trunk: probe/259-cut
+packages:
+  - prefix: probe-259/
+    changelog: CHANGELOG.md
+    version-files:
+      - path: lib/invoice/version.rb
+        kind: version.rb
