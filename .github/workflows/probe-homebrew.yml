@@ -1,0 +1,14 @@
+name: Probe Homebrew
+on: workflow_dispatch
+permissions: {}
+jobs:
+  homebrew:
+    uses: setdef/Cutter/.github/workflows/homebrew.yml@47c4a4750c127ba8f3ebfd0b6c500e866209d0e9
+    permissions:
+      contents: read
+      issues: write
+    with:
+      releases: '{"":{"tag":"v1.5.0","version":"1.5.0","commit":"0051ad0"}}'
+      tap: setdef/cutter-probe
+    secrets:
+      tap-key: none
