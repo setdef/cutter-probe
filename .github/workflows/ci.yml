@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+    branches: ["probe/259-own", "probe/259-tested", "probe/259-depth"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  cancel-in-progress: false
+jobs:
+  version:
+    uses: ./.github/workflows/version.yml
+    permissions:
+      contents: read
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Long enough for the branch to go on meanwhile.
+      - run: sleep 45
+  release:
+    needs: [version, test]
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+  after:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.commit || fromJSON(needs.release.outputs.releases)['probe-259/own/'].commit }}
+          persist-credentials: false
+      - env:
+          GIVEN: ${{ toJSON(needs.release.outputs) }}
+        run: |
+          echo "RESULT release outputs: $GIVEN"
+          echo "RESULT run for $GITHUB_SHA, released $(git rev-parse HEAD): $(grep VERSION lib/invoice/version.rb)"

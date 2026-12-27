@@ -1,0 +1,6 @@
+trunk: probe/259-own
+packages:
+  - prefix: probe-259/own/
+    changelog: CHANGELOG.md
+    version-files:
+      - {path: lib/invoice/version.rb, kind: version.rb}
