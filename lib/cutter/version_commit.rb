@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "branch_hold"
+require_relative "green_jobs"
 require_relative "hold"
 require_relative "no_untagged_release"
 require_relative "passed_jobs"
 require_relative "version_push"
+require_relative "version_record"
 require_relative "version_write"
 
 module Cutter
@@ -42,7 +44,13 @@ module Cutter
     def unpassed(behind)
       # One request, for the first version, which the message names.
       own = Integer(@env.fetch("CUTTER_CHECK_RUN_ID"))
-      PassedJobs.new(@github, own, behind.fetch(0).tag).problem&.then { Hold.warning(it) }
+      jobs.new(@github, own, behind.fetch(0).tag).problem&.then { Hold.warning(it) }
+    end
+
+    def jobs
+      # When the cut workflow gave the build no commit, GitHub skipped the jobs
+      # that build, and they do their work in the run of the version commit.
+      VersionRecord.from(@env).uncut? ? GreenJobs : PassedJobs
     end
 
     def commit = @env.fetch("GITHUB_SHA")
