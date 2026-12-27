@@ -3,3 +3,6 @@ version-files:
   - path: lib/invoice/version.rb
     kind: version.rb
 trunk: mainline
+winget:
+  package: Setdef.Invoice
+  account: Kerrick-AI

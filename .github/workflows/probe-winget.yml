@@ -1,0 +1,11 @@
+name: Probe WinGet
+on: workflow_dispatch
+permissions: {}
+jobs:
+  winget:
+    uses: setdef/Cutter/.github/workflows/winget.yml@8aff34a18763a920bcf925e9afec3275c02de17d
+    permissions:
+      contents: read
+      issues: write
+    with:
+      releases: "{}"
