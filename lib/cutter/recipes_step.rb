@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+require_relative "recipes/publishing"
+require_relative "releases_output"
+
+module Cutter
+  class RecipesStep
+    def initialize(releases, job, step)
+      @moot = []
+      @releases = ReleasesOutput.new(releases).prefixed.map do |prefix, tag|
+        Recipes::Publishing.new(Recipes::PublishedTag.new(prefix, tag), job, step)
+      end
+    end
+
+    def none? = @releases.empty?
+
+    def run(releases, place, told)
+      # An issue for a release closes once the recipes are past it. settle
+      # reads the list after it has published every release.
+      told.settle(@releases, @moot) { it.problems(releases, place, @moot) }
+    end
+  end
+end

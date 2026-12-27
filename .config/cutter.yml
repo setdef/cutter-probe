@@ -1,0 +1,7 @@
+trunk: probe/259-tested
+tag-tested-commits-only: true
+packages:
+  - prefix: probe-259/tested/
+    changelog: CHANGELOG.md
+    version-files:
+      - {path: lib/invoice/version.rb, kind: version.rb}
