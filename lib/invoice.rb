@@ -20,4 +20,5 @@ module Invoice
   def self.tripled(lines) = lines.map { it * 3 }
   def self.cubed(lines) = lines.map { it**3 }
   def self.longest(lines) = lines.map(&:to_s).max_by(&:size)
+  def self.unique(lines) = lines.uniq
 end

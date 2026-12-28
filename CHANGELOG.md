@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Invoice.unique` leaves out the lines that an invoice repeats.
 - `Invoice.longest` gives an invoice's longest line, as text.
 
 ## [1.18.0] - 2026-12-28
