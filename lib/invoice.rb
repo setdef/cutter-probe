@@ -5,7 +5,7 @@ module Invoice
   def self.largest(lines) = lines.max
   def self.total(lines) = lines.compact.sum
   def self.average(lines) = lines.compact.empty? ? 0.0 : total(lines).fdiv(lines.compact.size)
-  def self.count(lines) = lines.size
+  def self.count(lines) = lines.compact.size
   def self.first(lines) = lines.first
   def self.last(lines) = lines.last
   def self.second(lines) = lines[1]
