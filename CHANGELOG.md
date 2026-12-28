@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 ### Fixed
 
 - `Invoice.largest` skips a line with no amount.
@@ -24,6 +26,7 @@
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/probe-325/v0.1.1...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/probe-325/v1.0.1...HEAD
+[1.0.1]: https://github.com/setdef/cutter-probe/releases/tag/probe-325/v1.0.1
 [0.1.1]: https://github.com/setdef/cutter-probe/releases/tag/probe-325/v0.1.1
 [0.1.0]: https://github.com/setdef/cutter-probe/releases/tag/probe-325/v0.1.0
