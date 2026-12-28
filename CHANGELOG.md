@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-28
+
 ### Added
 
 - `Invoice.doubled` gives an invoice's lines twice over.
@@ -162,7 +164,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.15.0
 [1.14.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.14.0
 [1.13.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.13.0
 [1.11.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.11.1
