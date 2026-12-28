@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-28
+
 ### Added
 
 - `Invoice.sorted` gives an invoice's lines in order.
@@ -108,7 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.9.0
 [1.8.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.8.0
 [1.7.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.7.0
 [1.6.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.6.0
