@@ -15,4 +15,5 @@ module Invoice
   def self.evens(lines) = lines.select(&:even?)
   def self.negatives(lines) = lines.select(&:negative?)
   def self.positives(lines) = lines.select(&:positive?)
+  def self.doubled(lines) = lines.map { it * 2 }
 end
