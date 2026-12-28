@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.19.0] - 2026-12-28
-
 ### Added
 
 - `Invoice.longest` gives an invoice's longest line, as text.
@@ -200,8 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.19.0...HEAD
-[1.19.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.19.0
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.18.0...HEAD
 [1.18.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.18.0
 [1.17.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.17.0
 [1.16.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.16.0
