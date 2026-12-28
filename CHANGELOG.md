@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-28
+
 ### Fixed
 
 - `Invoice.count` skips a line that has no amount.
@@ -168,7 +170,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.15.1...HEAD
+[1.15.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.15.1
 [1.15.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.15.0
 [1.14.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.14.0
 [1.13.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.13.0
