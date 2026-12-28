@@ -13,5 +13,4 @@ module Invoice
   def self.reversed(lines) = lines.reverse
   def self.middle(lines) = lines[lines.size / 2]
   def self.evens(lines) = lines.select(&:even?)
-  def self.odds(lines) = lines.select(&:odd?)
 end

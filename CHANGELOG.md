@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `Invoice.odds` gives an invoice's odd lines.
 - `Invoice.evens` gives an invoice's even lines.
 
 ## [1.11.0] - 2026-12-28
