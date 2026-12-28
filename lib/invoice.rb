@@ -10,4 +10,5 @@ module Invoice
   def self.last(lines) = lines.last
   def self.second(lines) = lines[1]
   def self.sorted(lines) = lines.sort
+  def self.reversed(lines) = lines.reverse
 end

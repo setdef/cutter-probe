@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Invoice.reversed` gives an invoice's lines from last to first.
+
 ## [1.9.0] - 2026-12-28
 
 ### Added
