@@ -12,5 +12,4 @@ module Invoice
   def self.sorted(lines) = lines.sort
   def self.reversed(lines) = lines.reverse
   def self.middle(lines) = lines[lines.size / 2]
-  def self.product(lines) = lines.sum
 end

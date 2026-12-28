@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- `Invoice.product` multiplies an invoice's lines.
-
 ## [1.11.0] - 2026-12-28
 
 ### Added
