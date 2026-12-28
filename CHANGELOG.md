@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Invoice.largest` gives the largest line.
+
 ## [1.0.0] - 2026-12-28
 
 ### Changed
