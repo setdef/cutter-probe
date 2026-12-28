@@ -6,6 +6,10 @@
 
 - `Invoice.largest` gives the largest line.
 
+### Changed
+
+- **Breaking:** `Invoice.lines_of` takes the place of `Invoice.lines`.
+
 ## [1.0.0] - 2026-12-28
 
 ### Changed
