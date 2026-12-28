@@ -11,6 +11,6 @@ module Invoice
   def self.second(lines) = lines[1]
   def self.sorted(lines) = lines.sort
   def self.reversed(lines) = lines.reverse
-  def self.middle(lines) = lines[lines.size / 2]
+  def self.middle(lines) = lines.compact.then { it[it.size / 2] }
   def self.evens(lines) = lines.select(&:even?)
 end
