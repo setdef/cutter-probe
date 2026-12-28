@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Invoice.sorted` gives an invoice's lines in order.
 - `Invoice.second` gives an invoice's second line.
 
 ## [1.8.0] - 2026-12-28

@@ -9,4 +9,5 @@ module Invoice
   def self.first(lines) = lines.first
   def self.last(lines) = lines.last
   def self.second(lines) = lines[1]
+  def self.sorted(lines) = lines.sort
 end
