@@ -17,5 +17,5 @@ module Invoice
   def self.positives(lines) = lines.select(&:positive?)
   def self.doubled(lines) = lines.map { it * 2 }
   def self.halved(lines) = lines.map { it / 2.0 }
-  def self.tripled(lines) = lines.map { it * 2 }
+  def self.tripled(lines) = lines.map { it * 3 }
 end
