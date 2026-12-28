@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Invoice.positives` gives an invoice's charges.
+
 ## [1.13.0] - 2026-12-28
 
 ### Added

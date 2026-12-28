@@ -14,4 +14,5 @@ module Invoice
   def self.middle(lines) = lines.compact.then { it[it.size / 2] }
   def self.evens(lines) = lines.select(&:even?)
   def self.negatives(lines) = lines.select(&:negative?)
+  def self.positives(lines) = lines.select(&:positive?)
 end
