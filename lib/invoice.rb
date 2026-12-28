@@ -18,6 +18,5 @@ module Invoice
   def self.doubled(lines) = lines.map { it * 2 }
   def self.halved(lines) = lines.map { it / 2.0 }
   def self.tripled(lines) = lines.map { it * 3 }
-  def self.squared(lines) = lines.map { it * 2 }
   def self.cubed(lines) = lines.map { it**3 }
 end

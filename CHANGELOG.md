@@ -11,10 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.cubed` gives the cube of each line.
 
-### Added
-
-- `Invoice.squared` gives the square of each line.
-
 ## [1.17.0] - 2026-12-28
 
 ### Added
