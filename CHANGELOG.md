@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Invoice.average` gives the average of an invoice's lines.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
