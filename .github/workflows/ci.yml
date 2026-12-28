@@ -29,7 +29,7 @@ jobs:
         with:
           bundler-cache: true
       - run: bundle exec rake test
-      # Time for somebody to push while the tests run, part three.
+      # Time for somebody to push while the tests run, part four.
       - run: sleep "$(cat test/seconds)"
 
   package:
