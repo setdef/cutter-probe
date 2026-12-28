@@ -49,7 +49,6 @@ jobs:
 
   docs:
     needs: prepare
-    if: github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     steps:
       - run: echo "The pages are up to date."
