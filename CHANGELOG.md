@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `Invoice.largest` skips a line with no amount.
+
 ## [1.0.0] - 2026-12-28
 
 ### Changed
