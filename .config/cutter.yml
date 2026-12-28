@@ -2,4 +2,3 @@ trunk: probe/325-start
 packages:
   - prefix: probe-325/
     changelog: CHANGELOG.md
-breaking: pre-release
