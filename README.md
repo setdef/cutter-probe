@@ -4,3 +4,4 @@ This repository is a throwaway test of [Cutter](https://github.com/setdef/Cutter
 Fixes to an older version are tested too.
 Each test has a file of its own.
 Run them with `rake test`.
+Pass `TEST=test/invoice_test.rb` for one file.
