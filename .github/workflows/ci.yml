@@ -47,8 +47,15 @@ jobs:
           name: release
           path: "*.gem"
 
+  docs:
+    needs: prepare
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "The pages are up to date."
+
   release:
-    needs: [prepare, test, package]
+    needs: [prepare, test, package, docs]
     if: ${{ !cancelled() }}
     uses: setdef/Cutter/.github/workflows/release.yml@3be138050c4ffdfa6a00c9c6d4cb9d07b234b85d # 3.0.0, unreleased
     permissions:
