@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   build-cop:
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@4e5602b2144199796776bfcb1882fcbad52618e8 # 3.0.0, unreleased
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@0549df5bc07ad793a0988b43b9384fd6c8a5d790 # 3.0.0, unreleased
     permissions:
       contents: write
       actions: write
