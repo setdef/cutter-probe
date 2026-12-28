@@ -1,0 +1,3 @@
+#!/bin/sh
+# Writes the man page for the version given.
+printf '.TH INVOICE 3 "%s" "invoice %s"\n.SH NAME\ninvoice \\- adds up invoices\n' "$(date -u +%F)" "$1"

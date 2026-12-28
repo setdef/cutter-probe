@@ -1,146 +1,59 @@
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [mainline, "release/**"]
-    tags: ["v*"]
+    tags: [v1.0.0]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A push waits behind the run in progress for its branch or tag, and a newer
-# push may replace a push that is still waiting, so one run tests every
-# commit pushed meanwhile. A run is never canceled while it runs. A rerun of
-# a run's failed jobs and a run started by workflow_dispatch each get a group
-# of their own, so that no push replaces them while they wait.
-concurrency:
-  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
-  cancel-in-progress: false
-
 jobs:
-  version:
-    uses: setdef/Cutter/.github/workflows/version.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
+  prepare:
+    uses: setdef/Cutter/.github/workflows/prepare.yml@22c093978c3dca4d360af41235d80db64fa50243 # 3.0.0, unreleased
     permissions:
-      contents: read
+      contents: write
+      actions: read
+      issues: write
 
   test:
+    needs: prepare
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           bundler-cache: true
       - run: bundle exec rake test
+      # Time for somebody to push while the tests run.
+      - run: sleep "$(cat test/seconds)"
 
   package:
-    needs: version
+    needs: prepare
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
       - run: gem build invoice.gemspec
-      - name: Build an archive for each platform
-        run: |
-          for platform in arm64-darwin x86_64-linux aarch64-linux; do
-            mkdir "invoice-$platform"
-            printf '#!/bin/sh\necho invoice\n' > "invoice-$platform/invoice"
-            chmod +x "invoice-$platform/invoice"
-            tar -czf "invoice-$platform.tar.gz" "invoice-$platform"
-          done
-          mkdir invoice-x64-mingw-ucrt
-          printf 'MZ, and no program' > invoice-x64-mingw-ucrt/invoice.exe
-          zip -qr invoice-x64-mingw-ucrt.zip invoice-x64-mingw-ucrt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: |
-            *.gem
-            *.tar.gz
-            *.zip
-      - name: Build an npm package and a wheel
-        env:
-          VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
-        run: |
-          mkdir npm && cd npm
-          printf '{"name":"@setdef/cutter-probe-invoice","version":"%s","repository":"github:setdef/cutter-probe","license":"MIT"}' "$VERSION" > package.json
-          npm pack
-          cd .. && python3 wheel.py "$VERSION"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: npm-packages
-          path: npm/*.tgz
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels
-          path: "*.whl"
-          if-no-files-found: error
+          path: "*.gem"
 
   release:
-    needs: [version, test, package]
+    needs: [prepare, test, package]
     if: ${{ !cancelled() }}
-    uses: setdef/Cutter/.github/workflows/release.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
+    uses: setdef/Cutter/.github/workflows/release.yml@22c093978c3dca4d360af41235d80db64fa50243 # 3.0.0, unreleased
     permissions:
       contents: write
       actions: write
       issues: write
     with:
       artifact: release
-
-  # No registry trusts this repository, so each of these is refused.
-  rubygems:
-    needs: release
-    if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
-    permissions:
-      contents: read
-      id-token: write
-      issues: write
-    with:
-      releases: ${{ needs.release.outputs.releases }}
-
-  npm:
-    needs: release
-    if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
-    permissions:
-      contents: read
-      id-token: write
-      issues: write
-    with:
-      releases: ${{ needs.release.outputs.releases }}
-      artifact: npm-packages
-
-  pypi:
-    needs: release
-    if: needs.release.outputs.published == 'true'
-    runs-on: ubuntu-24.04
-    continue-on-error: ${{ github.ref_type == 'branch' }}
-    permissions:
-      id-token: write
-      issues: write
-    steps:
-      - uses: setdef/Cutter/pypi@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
-        with:
-          releases: ${{ needs.release.outputs.releases }}
-          artifact: wheels
-
-  homebrew:
-    needs: release
-    if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/homebrew.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
-    permissions:
-      contents: read
-      issues: write
-    with:
-      releases: ${{ needs.release.outputs.releases }}
-      environment: homebrew
-      tap: setdef/cutter-probe
-    secrets:
-      tap-key: ${{ secrets.HOMEBREW_TAP_KEY || 'none' }}

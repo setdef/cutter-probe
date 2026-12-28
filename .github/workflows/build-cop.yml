@@ -4,17 +4,18 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  schedule:
+    - cron: "11,41 * * * *"
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   build-cop:
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@53e45c467866896f8b3a2a0aa0670d0476ff8f42 # v2.6.0
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@22c093978c3dca4d360af41235d80db64fa50243 # 3.0.0, unreleased
     permissions:
       contents: write
       actions: write
       issues: write
     with:
-      revert: true
-      watch: true
+      workflow: ci.yml

@@ -1,5 +1,5 @@
-title: Invoice
 version-files:
   - path: lib/invoice/version.rb
     kind: version.rb
 trunk: mainline
+record-command: bin/man-page "$CUTTER_VERSION" > man/invoice.1
