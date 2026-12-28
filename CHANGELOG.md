@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Invoice.count` skips a line that has no amount.
+
 ## [1.15.0] - 2026-12-28
 
 ### Added
