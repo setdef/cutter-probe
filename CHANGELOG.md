@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Invoice.smallest` gives the smallest line.
 - `Invoice.largest` gives the largest line.
 
 ### Changed
