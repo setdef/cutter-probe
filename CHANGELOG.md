@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
 ### Added
 
 - `Invoice.evens` gives an invoice's even lines.
@@ -126,7 +128,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.12.0
 [1.11.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.11.0
 [1.10.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.10.0
 [1.9.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.9.0
