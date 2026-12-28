@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-28
+
 ### Added
 
 - `Invoice.negatives` gives an invoice's credits.
@@ -150,7 +152,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Invoice.total` adds up an invoice's lines.
 
-[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.12.2...HEAD
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/setdef/cutter-probe/releases/tag/v1.13.0
 [1.11.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.11.1
 [1.12.2]: https://github.com/setdef/cutter-probe/releases/tag/v1.12.2
 [1.12.1]: https://github.com/setdef/cutter-probe/releases/tag/v1.12.1
