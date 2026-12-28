@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+### Changed
+
+- From this release on, a breaking change raises the major version.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added
