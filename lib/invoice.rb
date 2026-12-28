@@ -7,4 +7,5 @@ module Invoice
   def self.average(lines) = lines.empty? ? 0.0 : total(lines).fdiv(lines.size)
   def self.count(lines) = lines.size
   def self.first(lines) = lines.first
+  def self.last(lines) = lines.last
 end
