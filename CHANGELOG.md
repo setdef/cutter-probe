@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Added
 
 - `Invoice.total` adds up an invoice's lines.
+
+[Unreleased]: https://github.com/setdef/cutter-probe/compare/joint-pass/v0.1.0...HEAD
+[0.1.0]: https://github.com/setdef/cutter-probe/releases/tag/joint-pass/v0.1.0
