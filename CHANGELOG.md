@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `Invoice.total` gives 0 for no lines.
+
 ## [1.0.0] - 2026-12-29
 
 ### Changed
