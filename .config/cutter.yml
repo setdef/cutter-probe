@@ -1,0 +1,4 @@
+trunk: probe/joint-cop
+packages:
+  - prefix: joint-cop/
+    changelog: CHANGELOG.md
