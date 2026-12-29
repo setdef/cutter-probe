@@ -1,0 +1,4 @@
+trunk: probe/joint-pass
+packages:
+  - prefix: joint-pass/
+    changelog: CHANGELOG.md

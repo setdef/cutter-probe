@@ -1,0 +1,16 @@
+name: Build cop
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build-cop:
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@v3.1.0
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    with:
+      workflow: ci.yml
