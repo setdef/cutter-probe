@@ -1,0 +1,4 @@
+trunk: probe/joint-fail
+packages:
+  - prefix: joint-fail/
+    changelog: CHANGELOG.md
